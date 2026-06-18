@@ -1,0 +1,95 @@
+server:
+  port: 8080 # 4. Configure API Gateway on port 8080
+
+spring:
+  application:
+    name: GATEWAY-SERVICE
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true # 5. Enables automatic route creation for services registered in Eureka
+          lower-case-service-id: true
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: 
+              - "*"
+            allowedMethods: 
+              - "*"
+            allowedHeaders: 
+              - "*"
+      routes: # 6. Configure Gateway Routes via Load Balancer
+        - id: master-service-route
+          uri: lb://MASTER-SERVICE
+          predicates:
+            - Path=/master/**
+          filters:
+            - StripPrefix=1
+            - AddRequestHeader=X-Forwarded-Prefix, /master
+          
+        - id: part-service-route
+          uri: lb://PART-SERVICE
+          predicates:
+            - Path=/part/**
+          filters:
+            - StripPrefix=1
+            - AddRequestHeader=X-Forwarded-Prefix, /part
+            
+        - id: job-service-route
+          uri: lb://JOB-SERVICE
+          predicates:
+            - Path=/job/**
+          filters:
+            - StripPrefix=1
+            - AddRequestHeader=X-Forwarded-Prefix, /job
+            
+        - id: order-service-route
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/order/**
+          filters:
+            - StripPrefix=1
+            - AddRequestHeader=X-Forwarded-Prefix, /order
+
+# 7. Configure Eureka Client Properties
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    register-with-eureka: true # Register API Gateway with Eureka
+    fetch-registry: true       # Fetch the registry to locate downstream microservices
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+# 8. Enable actuator endpoints for health and gateway route monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, gateway, info # Exposes /actuator/health and /actuator/gateway
+  endpoint:
+    health:
+      show-details: always
+
+# 11. Add route logging configuration
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE # High-detail logging to track routing decisions
+    org.springframework.http.server.reactive: DEBUG
+    reactor.ipc.netty: DEBUG
+    reactor.netty: DEBUG
+
+# 12. Configure Swagger UI to aggregate endpoints from downstream services
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Master Service
+        url: /master/v3/api-docs
+      - name: Part Service
+        url: /part/v3/api-docs
+      - name: Job Service
+        url: /job/v3/api-docs
+      - name: Order Service
+        url: /order/v3/api-docs
