@@ -24,6 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import com.example.job_service.dto.WorkflowEvent;
+import com.example.job_service.producer.WorkflowEventProducer;
 
 @Service
 public class JobServiceImpl implements JobService {
@@ -34,10 +36,16 @@ public class JobServiceImpl implements JobService {
 
 	private final JobOperationExecutionRepository executionRepository;
 	private final PartServiceClient partServiceClient;
+	private final WorkflowEventProducer workflowEventProducer;
 
-	public JobServiceImpl(JobOperationExecutionRepository executionRepository, PartServiceClient partServiceClient) {
+	public JobServiceImpl(
+			JobOperationExecutionRepository executionRepository,
+			PartServiceClient partServiceClient,
+			WorkflowEventProducer workflowEventProducer) {
+
 		this.executionRepository = executionRepository;
 		this.partServiceClient = partServiceClient;
+		this.workflowEventProducer = workflowEventProducer;
 	}
 
 	@Override
@@ -50,12 +58,27 @@ public class JobServiceImpl implements JobService {
 		if (execution.getStartTime() != null) {
 			return JobOperationResponse.message("Operation is already started");
 		}
-
 		execution.setStartTime(LocalDateTime.now());
 		executionRepository.save(execution);
 
-		return JobOperationResponse.started(execution.getStartTime());
-	}
+		/* Kafka Event */
+		WorkflowEvent event = new WorkflowEvent();
+		event.setActor("SYSTEM");
+		event.setEventType("OPERATION_STARTED");
+		event.setJobId(request.partId());
+
+		event.setMessage(
+				"Operation "
+						+ request.operationId()
+						+ " started in process "
+						+ request.processId()
+		);
+
+		event.setTime(LocalDateTime.now());
+
+		workflowEventProducer.publishEvent(event);
+
+		return JobOperationResponse.started(execution.getStartTime());	}
 
 	@Override
 	@Transactional
@@ -90,8 +113,24 @@ public class JobServiceImpl implements JobService {
 		execution.setEndTime(LocalDateTime.now());
 		executionRepository.save(execution);
 
-		return JobOperationResponse.completed(execution.getEndTime());
-	}
+		/* Kafka Event */
+		WorkflowEvent event = new WorkflowEvent();
+		event.setActor("SYSTEM");
+		event.setEventType("OPERATION_COMPLETED");
+		event.setJobId(request.partId());
+
+		event.setMessage(
+				"Operation "
+						+ request.operationId()
+						+ " completed in process "
+						+ request.processId()
+		);
+
+		event.setTime(LocalDateTime.now());
+
+		workflowEventProducer.publishEvent(event);
+
+		return JobOperationResponse.completed(execution.getEndTime());	}
 
 	@Override
 	@Transactional(readOnly = true)

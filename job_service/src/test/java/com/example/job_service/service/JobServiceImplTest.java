@@ -9,8 +9,10 @@ import com.example.job_service.part.PartServiceClient;
 import com.example.job_service.part.PartServiceOperationResponse;
 import com.example.job_service.part.PartServicePartResponse;
 import com.example.job_service.part.PartServiceProcessResponse;
+import com.example.job_service.producer.WorkflowEventProducer;
 import com.example.job_service.repository.JobOperationExecutionRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -25,10 +27,18 @@ import static org.mockito.Mockito.when;
 
 class JobServiceImplTest {
 
+
+	@Mock
+	private WorkflowEventProducer workflowEventProducer;
+
 	private final JobOperationExecutionRepository repository = mock(JobOperationExecutionRepository.class);
 	private final PartServiceClient partServiceClient = mock(PartServiceClient.class);
-	private final JobServiceImpl service = new JobServiceImpl(repository, partServiceClient);
-
+	private final JobServiceImpl service =
+			new JobServiceImpl(
+					repository,
+					partServiceClient,
+					workflowEventProducer
+			);
 	@Test
 	void calculatesLeafParentProcessAndPartStatuses() {
 		PartServicePartResponse part = part(
