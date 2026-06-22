@@ -32,6 +32,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,6 +73,7 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @CacheEvict(value = "part-flow", key = "#partId")
     @Transactional
     public PartResponse updatePart(Long partId, PartUpdateRequest request) {
         Part part = findPart(partId);
@@ -80,6 +83,7 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @CacheEvict(value = "part-flow", key = "#partId")
     @Transactional
     public void deletePart(Long partId) {
         if (!partRepository.existsById(partId)) {
@@ -91,6 +95,7 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @CacheEvict(value = "part-flow", key = "#partId")
     @Transactional
     public PartResponse assignProcess(Long partId, String processId) {
         Part part = findPart(partId);
@@ -110,6 +115,7 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @CacheEvict(value = "part-flow", key = "#partId")
     @Transactional
     public PartResponse upsertOperationQuantities(Long partId, List<OperationQuantityRequest> requests) {
         Part part = findPart(partId);
@@ -144,6 +150,7 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @CacheEvict(value = "part-flow", key = "#partId")
     @Transactional
     public PartProcessFlowResponse assignProcesses(Long partId, List<ProcessAssignmentRequest> requests) {
         Part part = findPart(partId);
@@ -175,8 +182,11 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @CacheEvict(value = "part-flow", key = "#partId")
     @Transactional
     public PartProcessFlowResponse upsertProcessOperations(Long partId, List<ProcessOperationAssignmentRequest> requests) {
+        System.out.println("CACHE EVICT METHOD CALLED FOR PART ID = " + partId);
+
         Part part = findPart(partId);
         if (requests == null || requests.isEmpty()) {
             throw new BusinessValidationException("At least one process operation is required");
@@ -224,6 +234,7 @@ public class PartServiceImpl implements PartService {
     }
 
     @Override
+    @Cacheable(value = "part-flow", key = "#partId")
     @Transactional(readOnly = true)
     public PartProcessFlowResponse getPartProcessFlow(Long partId) {
         Part part = findPart(partId);

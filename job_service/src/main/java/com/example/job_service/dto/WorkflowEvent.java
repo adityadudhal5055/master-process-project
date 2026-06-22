@@ -12,6 +12,12 @@ public class WorkflowEvent {
 
     private Long jobId;
 
+    private Long partId;
+
+    private String processId;
+
+    private String operationId;
+
     private String message;
 
     private LocalDateTime time;

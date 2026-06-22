@@ -63,9 +63,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGeneric(Exception ex, HttpServletRequest request) {
+        ex.printStackTrace();
 
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error", request, null);
-    }
+        return build(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Unexpected server error",
+                request,
+                null);    }
 
     private ResponseEntity<ApiErrorResponse> build(
             HttpStatus status,

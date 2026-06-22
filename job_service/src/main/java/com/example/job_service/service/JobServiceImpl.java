@@ -64,8 +64,16 @@ public class JobServiceImpl implements JobService {
 		/* Kafka Event */
 		WorkflowEvent event = new WorkflowEvent();
 		event.setActor("SYSTEM");
+
 		event.setEventType("OPERATION_STARTED");
-		event.setJobId(request.partId());
+
+		event.setJobId(null);
+
+		event.setPartId(request.partId());
+
+		event.setProcessId(request.processId());
+
+		event.setOperationId(request.operationId());
 
 		event.setMessage(
 				"Operation "
@@ -116,8 +124,16 @@ public class JobServiceImpl implements JobService {
 		/* Kafka Event */
 		WorkflowEvent event = new WorkflowEvent();
 		event.setActor("SYSTEM");
+
 		event.setEventType("OPERATION_COMPLETED");
-		event.setJobId(request.partId());
+
+		event.setJobId(null);
+
+		event.setPartId(request.partId());
+
+		event.setProcessId(request.processId());
+
+		event.setOperationId(request.operationId());
 
 		event.setMessage(
 				"Operation "
